@@ -1,0 +1,223 @@
+/* The room dive, the particle film that follows it, and particle cards elsewhere. */
+
+/* ---------- Room: pinned while the camera falls into the core ---------- */
+.lab { --dive: 0; --fade: 0; }
+.lab-film { position: relative; z-index: 2; }
+.lab-flash {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: clamp(0, (var(--dive) - .7) * 3.6, 1);
+    background: radial-gradient(circle at 50% calc(50% - 32px), #fff 0, #ffe9d2 calc(var(--dive) * 16%), #ff7a33 calc(var(--dive) * 38%), #a92a05 calc(var(--dive) * 64%), #05070b 115%);
+}
+.lab-intro > *, .lab-controls, .lab-camera, .lab-hotspots { transition: opacity .3s, translate .5s var(--ease-out), visibility .3s; }
+.lab[data-diving] :is(.lab-controls, .lab-camera, .lab-hotspots) { opacity: 0; visibility: hidden; }
+.lab[data-diving] .lab-intro { pointer-events: none; }
+.lab[data-diving] .lab-intro > * { opacity: 0; visibility: hidden; translate: -60px 0; }
+.lab[data-diving] .lab-intro > :nth-child(2) { translate: -140px 0; }
+.lab-shade { opacity: calc(1 - var(--dive) * 2.4); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .lab-film { height: calc(max(100svh - 64px, 665px) + 240svh); pointer-events: none; }
+    .lab-film .lab {
+        position: sticky;
+        top: min(64px, 100svh - 665px);
+        height: calc(100svh - 64px);
+        max-height: none;
+        border: 0;
+        pointer-events: auto;
+        opacity: calc(1 - var(--fade));
+    }
+    .lab-film .lab[data-gone] { visibility: hidden; pointer-events: none; }
+    .lab-film .lab:not([data-webgl]) .lab-poster { scale: calc(1.075 + var(--dive) * var(--dive) * 3); transform-origin: 60% 45%; }
+}
+
+@media (max-width: 650px) {
+    .lab-control-label > .lab-label { display: none; }
+    .lab[data-diving] .lab-viewport {
+        transform: scale(calc(1 + var(--dive) * .9));
+        mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+    }
+}
+
+/* ---------- Film ---------- */
+.main-content > .signal { animation: none; }
+.signal { --tone: #ff6a2f; position: relative; z-index: 1; background: var(--canvas); }
+.signal-view { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.signal-view canvas { display: block; width: 100%; height: 100%; }
+.signal-chapters { position: relative; margin-top: -100svh; }
+.chapter { min-height: 125svh; }
+.chapter-seed { min-height: 100svh; }
+.chapter-name { min-height: 190svh; }
+.chapter-contact { min-height: 120svh; }
+.chapter-body {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding-block: 90px 70px;
+}
+.chapter-name .chapter-body, .chapter-contact .chapter-body { align-content: end; justify-items: center; text-align: center; padding: 0 24px 9svh; }
+.chapter h2 {
+    font: 800 clamp(2.5rem, 4.9vw, 5.4rem)/1 var(--display);
+    letter-spacing: -.045em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+.chapter h2 a { color: inherit; text-decoration: none; }
+.chapter h2 a:hover { color: var(--tone); }
+.chapter-copy { width: min(46%, 580px); }
+.chapter[data-at="left"] .chapter-copy { margin-left: auto; }
+.chapter-spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chapter-lead { max-width: 44ch; font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.5; color: var(--ink); }
+.chapter-summary { margin-top: 22px; max-width: 46ch; font-size: clamp(1rem, 1.25vw, 1.18rem); line-height: 1.6; color: #d3d9de; }
+.chapter-tools { margin-top: 14px; max-width: 52ch; font-size: .9rem; color: var(--muted); }
+.chapter .cinema-button { width: fit-content; margin-top: 30px; padding: 14px 20px; font-size: .95rem; }
+.chapter-project .cinema-button-primary { background: var(--tone); transition: background .5s, transform .35s; }
+.chapter-skill-list { list-style: none; padding: 0; margin-top: 26px; }
+.chapter-skill-list li {
+    font: 700 clamp(1.35rem, 2.35vw, 2.3rem)/1.32 var(--display);
+    letter-spacing: -.03em;
+    color: #8f9ba6;
+    transition: color .25s, translate .35s var(--ease-out);
+}
+.chapter-skill-list li:hover { color: var(--ink); translate: 14px 0; }
+.chapter-service { margin-top: 22px; }
+.chapter-service h3 { font: 700 1.2rem/1.2 var(--display); }
+.chapter-service p { margin-top: 6px; color: var(--muted); }
+.chapter-contact h2 { font-size: clamp(2.6rem, 6vw, 6.4rem); }
+
+.signal-controls { position: sticky; z-index: 3; bottom: 0; height: 0; }
+.signal-index { position: absolute; right: 22px; top: -50svh; translate: 0 -50%; display: grid; transition: opacity .4s, visibility .4s; }
+.signal[data-live]:not([data-indexed]) .signal-index { opacity: 0; visibility: hidden; }
+.signal-index a { position: relative; display: flex; align-items: center; justify-content: flex-end; width: 44px; height: 24px; }
+.signal-index a::after { content: ""; width: 14px; height: 2px; background: #77838e; transition: width .3s var(--ease-out), background .3s; }
+.signal-index a:is(:hover, :focus-visible, [aria-current])::after { width: 32px; background: var(--tone); }
+.signal-index span {
+    position: absolute;
+    right: 52px;
+    padding: 5px 10px;
+    white-space: nowrap;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: #0b1017;
+    border-radius: 4px;
+    opacity: 0;
+    translate: 8px 0;
+    pointer-events: none;
+    transition: opacity .2s, translate .25s var(--ease-out);
+}
+.signal-index a:is(:hover, :focus-visible) span { opacity: 1; translate: 0; }
+.signal-pause {
+    position: absolute;
+    left: max(18px, env(safe-area-inset-left));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    padding: 8px 12px;
+    border: 1px solid #3a4651;
+    border-radius: 4px;
+    background: #05070beb;
+    color: #c4ccd3;
+    font: 600 .78rem/1.3 var(--display);
+    cursor: pointer;
+}
+.signal-pause:hover { border-color: var(--tone); color: var(--ink); }
+/* Chapters scroll above the canvas without swallowing its controls. */
+.signal-chapters { pointer-events: none; }
+.signal-chapters :is(a, li, h2, p, h3) { pointer-events: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .signal { margin-top: -200svh; }
+    .signal[data-live] .chapter :is(h2:not(.chapter-spoken), p, .cinema-button, li, .chapter-service) {
+        opacity: 0;
+        filter: blur(12px);
+        transform: translateY(46px);
+        transition: opacity .35s, filter .35s, transform .35s, color .25s, background .5s, translate .35s;
+    }
+    .signal[data-live] .chapter.is-live :is(h2:not(.chapter-spoken), p, .cinema-button, li, .chapter-service) {
+        opacity: 1;
+        filter: none;
+        transform: none;
+        transition: opacity .7s var(--rest, 0s), filter .7s var(--rest, 0s), transform .9s var(--ease-out) var(--rest, 0s), color .25s, background .5s, translate .35s;
+    }
+    .chapter-copy > :nth-child(2) { --rest: .1s; }
+    .chapter-copy > :nth-child(3) { --rest: .18s; }
+    .chapter-copy > :nth-child(n+4), .chapter-contact .cinema-button { --rest: .26s; }
+    .chapter-skill-list li:nth-child(2n) { --rest: .16s; }
+    .chapter-skill-list li:nth-child(3n) { --rest: .24s; }
+    /* Focus always reveals, even before the chapter reaches the middle. */
+    .signal[data-live] .chapter:focus-within :is(h2:not(.chapter-spoken), p, .cinema-button, li, .chapter-service) { opacity: 1; filter: none; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .chapter-seed { display: none; }
+    .chapter-name { min-height: 110svh; }
+}
+
+@media (max-width: 760px) {
+    .chapter-body { align-content: end; padding-block: 0 96px; }
+    .chapter-project .chapter-body::before, .chapter-skills .chapter-body::before {
+        content: "";
+        position: absolute;
+        inset: 38% -18px 0;
+        background: linear-gradient(transparent, #05070be0 32%);
+        z-index: -1;
+    }
+    .chapter-body { isolation: isolate; }
+    .chapter-copy { width: 100%; }
+    .chapter h2 { font-size: clamp(2rem, 9.4vw, 3rem); }
+    .chapter-contact h2 { font-size: clamp(2.7rem, 13vw, 4rem); }
+    .chapter-summary { margin-top: 14px; }
+    .chapter-tools { display: none; }
+    .chapter .cinema-button { margin-top: 20px; }
+    .chapter-skill-list { margin-top: 12px; }
+    .chapter-name .chapter-body, .chapter-contact .chapter-body { padding-bottom: 17svh; }
+    .signal-index { right: 4px; top: -68svh; }
+    .signal-index a { width: 26px; height: 24px; }
+    .signal-index a::after { width: 8px; }
+    .signal-index a[aria-current]::after { width: 18px; }
+    .signal-index span { display: none; }
+}
+
+/* ---------- Navigation and footer sit over the film ---------- */
+.site-nav { background: #05070be6; border-bottom-color: #ffffff14; }
+.site-footer { position: relative; z-index: 2; background: var(--canvas); }
+
+/* ---------- Particle cards and page headers ---------- */
+.case-visual { background: var(--canvas); }
+.case-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.study, .about-profile, .contact-portfolio { position: relative; }
+.signal-hero {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 50%;
+    width: 100vw;
+    height: min(780px, 88svh);
+    translate: -50% 0;
+    pointer-events: none;
+    mask-image: linear-gradient(#000 62%, transparent);
+}
+.signal-hero canvas { display: block; width: 100%; height: 100%; }
+.main-content > :is(.study, .about-profile, .contact-portfolio) { animation: none; isolation: isolate; }
+body { overflow-x: clip; }
+.study > :is(h1, .about-summary, .cinema-tags, .study-copy) { max-width: 56%; }
+.about-profile { min-height: min(700px, 80svh); }
+.about-profile-card { background: #0b1017c9; }
+@media (max-width: 760px) {
+    .signal-hero { opacity: .5; height: 70svh; }
+    .study > :is(h1, .about-summary, .cinema-tags, .study-copy) { max-width: none; }
+    .about-profile { min-height: 0; }
+}
+
+@media (min-width: 761px) { .contact-portfolio > .cinema-section-heading { min-height: 250px; align-items: center; } }
+
+/* ---------- Page changes cut through an iris ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: cut-out .32s ease-in both; }
+    ::view-transition-new(root) { animation: cut-in .6s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes cut-out { to { scale: 1.12; filter: brightness(2.4) blur(5px); opacity: 0; } }
+@keyframes cut-in { from { clip-path: circle(0 at 50% 50%); filter: brightness(2.2); } to { clip-path: circle(75% at 50% 50%); filter: none; } }

@@ -1,0 +1,124 @@
+{% load static %}
+{{ exhibits|json_script:"exhibits" }}
+<div class="lab-film" data-dive>
+<section class="lab" id="lab" data-lab>
+    <div class="lab-viewport" data-viewport aria-hidden="true">
+        <div class="lab-poster">
+            <video muted playsinline loop preload="none" poster="{% static 'images/lab-tour.webp' %}" data-src="{% static 'images/lab-tour.mp4' %}"></video>
+        </div>
+        <canvas data-lab-canvas></canvas>
+    </div>
+    <div class="lab-shade" aria-hidden="true"></div>
+    <div class="lab-scanline" aria-hidden="true"></div>
+
+    <div class="lab-flash" aria-hidden="true"></div>
+
+    <div class="lab-intro">
+        <p class="lab-label"><span class="lab-signal" aria-hidden="true"></span> Muhammad Ahmed Naeem</p>
+        <h1>Neural<span class="lab-glitch">Lab<span>.</span></span></h1>
+        <p class="lab-role">AI &amp; Machine Learning Engineer</p>
+        <p class="lab-description">Step inside my workspace to explore the systems, models, and tools I build.</p>
+        <a class="lab-enter" href="{% url 'project_list' %}" data-visit="vault">Explore projects <span aria-hidden="true">↗</span></a>
+        <p class="lab-experience"><strong>{{ portfolio_experience }}</strong> years of experience</p>
+    </div>
+
+    <div class="lab-camera">
+        <small data-room-status role="status">Starting 3D…</small>
+        <button type="button" data-room-retry hidden>Retry 3D</button>
+        <button class="walk-toggle" hidden type="button">Walk inside</button>
+        <span><i aria-hidden="true"></i> <span data-camera-label>ENTRY VIEW</span></span>
+        <button type="button" data-replay-lab hidden aria-label="Replay the lab arrival" title="Replay arrival">↻</button>
+        <button type="button" data-toggle-motion hidden aria-pressed="false" aria-label="Pause room motion" title="Pause room motion">Ⅱ</button>
+    </div>
+
+    <div class="lab-hotspots" aria-label="Stations in the 3D room">
+        <button type="button" class="lab-hotspot" data-hotspot="vault" data-visit="vault" hidden><span></span> Project vault</button>
+        <button type="button" class="lab-hotspot" data-hotspot="core" data-visit="core" hidden><span></span> Neural core</button>
+        <button type="button" class="lab-hotspot" data-hotspot="operator" data-visit="operator" hidden><span></span> Operator desk</button>
+        <button type="button" class="lab-hotspot" data-hotspot="uplink" data-visit="uplink" hidden><span></span> Contact uplink</button>
+        <button type="button" class="lab-hotspot" data-hotspot="modeling" data-visit="modeling" hidden><span></span> Agent models</button>
+    </div>
+
+    <aside class="lab-panel" data-lab-panel hidden aria-label="Selected station">
+        <button type="button" class="lab-panel-close" aria-label="Return to the room overview">×</button>
+        <div data-panel="modeling" hidden>
+            <p class="lab-label">Coursework</p>
+            <h2>Agent-Based Modeling</h2>
+            <a class="lab-panel-link" href="{% url 'modeling_detail' 'dispatch-lab' %}">01 · Dispatch Lab ↗</a>
+            <a class="lab-panel-link" href="{% url 'modeling_detail' 'testforge' %}">02 · TestForge AI ↗</a>
+            <a class="lab-panel-link" href="{% url 'modeling_detail' 'rescuegrid' %}">03 · RescueGrid AI ↗</a>
+            <a class="lab-panel-link" href="{% url 'modeling_detail' 'researchpilot' %}">Project · ResearchPilot ↗</a>
+            <a class="lab-panel-link" href="{% url 'modeling' %}">Browse all walkthroughs ↗</a>
+        </div>
+        <div data-panel="vault" hidden>
+            <p class="lab-label">Projects</p>
+            <h2>Project vault</h2>
+            <p>Browse my work in machine learning, computer vision, and software development.</p>
+            {% if featured_projects %}
+            <ul class="lab-project-links">
+                {% for project in featured_projects %}
+                <li><a href="{{ project.get_absolute_url }}">{{ project.title }} <span aria-hidden="true">↗</span></a></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <a class="lab-panel-link" href="{% url 'project_list' %}">Open project archive <span aria-hidden="true">↗</span></a>
+        </div>
+        <div data-panel="core" hidden>
+            <p class="lab-label">Portfolio assistant</p>
+            <h2>Neural core</h2>
+            <p>Ask about my projects, technical skills, or experience. The assistant runs on NVIDIA Nemotron.</p>
+            <a class="lab-panel-link" href="{% url 'about' %}" data-lab-chat>Open the assistant <span aria-hidden="true">↗</span></a>
+        </div>
+        <div data-panel="operator" hidden>
+            <p class="lab-label">About</p>
+            <h2>Operator desk</h2>
+            <p>I’m Muhammad Ahmed Naeem, an AI and machine learning engineer with {{ portfolio_experience }} years of experience building models and Python applications.</p>
+            {% if exhibits %}
+            <div class="agent-controls">
+                <label for="agent-project">NVIDIA NIM · Choose a project</label>
+                <select id="agent-project">{% for item in exhibits %}<option value="{{ item.url }}">{{ item.title }}</option>{% endfor %}</select>
+                <button type="button" data-agent="code">Generate code</button>
+                <button type="button" data-agent="test">Design tests</button>
+            </div>
+            {% endif %}
+            <a class="lab-panel-link" href="{% url 'about' %}">View experience <span aria-hidden="true">↗</span></a>
+            <a class="lab-panel-link" href="{% static 'cv/muhammad_ahmed_cv.pdf' %}" target="_blank" rel="noopener">Open résumé <span aria-hidden="true">↗</span></a>
+        </div>
+        <div data-panel="uplink" hidden>
+            <p class="lab-label">Contact</p>
+            <h2>Contact uplink</h2>
+            <p>Tell me what you’re building and where you’d like help.</p>
+            <a class="lab-panel-link" href="{% url 'contact' %}">Get in touch <span aria-hidden="true">↗</span></a>
+        </div>
+    </aside>
+
+    <div class="walking" hidden>
+        <span>WASD to walk · Drag to turn · Click equipment</span>
+        <div class="steps">
+            <button data-step="a" aria-label="Move left">←</button>
+            <button data-step="w" aria-label="Forward">↑</button>
+            <button data-step="s" aria-label="Backward">↓</button>
+            <button data-step="d" aria-label="Move right">→</button>
+        </div>
+    </div>
+    <div class="exhibit" hidden>
+        <button data-cycle="-1" aria-label="Previous project">←</button>
+        <a>Open case study ↗</a>
+        <button data-cycle="1" aria-label="Next project">→</button>
+        <button data-return>Exit</button>
+    </div>
+    <div class="lab-controls">
+        <div class="lab-control-label">
+            <p class="lab-label">Room controls</p>
+            <span data-look-hint hidden>Drag to look around<span class="lab-scroll-hint"> · Scroll to enter the core</span></span>
+        </div>
+        <nav class="lab-dock" aria-label="Explore the Neural Lab">
+            <a data-visit="vault" href="{% url 'project_list' %}"><span class="lab-dock-icon" aria-hidden="true">▤</span><span><strong>Project vault</strong><small>Featured work</small></span></a>
+            <a data-visit="core" href="{% url 'about' %}#skills"><span class="lab-dock-icon" aria-hidden="true">◉</span><span><strong>Neural core</strong><small>AI assistant</small></span></a>
+            <a data-visit="operator" href="{% url 'about' %}"><span class="lab-dock-icon" aria-hidden="true">⌗</span><span><strong>Operator desk</strong><small>About &amp; skills</small></span></a>
+            <a data-visit="uplink" href="{% url 'contact' %}"><span class="lab-dock-icon" aria-hidden="true">↗</span><span><strong>Contact uplink</strong><small>Get in touch</small></span></a>
+            <a data-visit="modeling" href="{% url 'modeling' %}"><span class="lab-dock-icon" aria-hidden="true">⬡</span><span><strong>Agent-Based Modeling</strong><small>3 assignments + project</small></span></a>
+        </nav>
+    </div>
+</section>
+</div>

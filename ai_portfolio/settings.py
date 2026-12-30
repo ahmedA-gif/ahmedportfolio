@@ -1,19 +1,26 @@
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
+
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 load_dotenv()
 
 # Base directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# SECURITY
-SECRET_KEY = '(o92d772y%4_apz5o3c+x3!worj)oe5iaf638(=357kb!z)0zp'
-DEBUG = True
-ALLOWED_HOSTS = ['*','.vercel.app', 'localhost', '127.0.0.1','ahmedportfolio-iota.vercel.app']
-CSRF_TRUSTED_ORIGINS = [
-    'https://ahmedportfolio-iota.vercel.app',
-    'https://*.vercel.app'
-]
+DEBUG = os.environ.get("DEBUG", "false" if os.environ.get("VERCEL") else "true").lower() in {"1", "true", "yes"}
+SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("Set SECRET_KEY before running the portfolio in production.")
+    SECRET_KEY = "django-insecure-local-portfolio-development-only"
+
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".vercel.app"]
+ALLOWED_HOSTS.extend(host.strip() for host in os.environ.get("ALLOWED_HOSTS", "").split(",") if host.strip())
+CSRF_TRUSTED_ORIGINS = ["https://*.vercel.app"]
+
 # Installed apps
 DJANGO_APPS = [
     'django.contrib.admin',
@@ -71,23 +78,29 @@ TEMPLATES = [
     },
 ]
 
-# Database (SQLite only)
-#DATABASES = {
-    #'default': {
-        #'ENGINE': 'django.db.backends.sqlite3',
-        #'NAME': BASE_DIR / 'db.sqlite3',
-    #}
-#}
-# Database (Neon PostgreSQL)
-import dj_database_url
-DATABASES = {
-    "default": dj_database_url.parse(
-        os.environ.get("DATABASE_URL"),
-        conn_max_age=600,
-        ssl_require=True,
-    )
-}
+# Neon uses a pooled DATABASE_URL in deployment. Locally, SQLite works too.
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+if DATABASE_URL and not DATABASE_URL.startswith("sqlite:"):
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=60,
+            conn_health_checks=True,
+            ssl_require=True,
+        )
+    }
+    DATABASES["default"]["OPTIONS"].setdefault("connect_timeout", 8)
+    if "-pooler" in (urlsplit(DATABASE_URL).hostname or ""):
+        DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+elif DATABASE_URL:
+    DATABASES = {"default": dj_database_url.parse(DATABASE_URL)}
+else:
+    DATABASES = {
+        "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}
+    }
 
+NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY", "").strip()
+NVIDIA_CHAT_MODEL = os.environ.get("NVIDIA_CHAT_MODEL", "").strip() or "nvidia/nemotron-3.5-super-vl-120b-a12b"
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -107,6 +120,7 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+WHITENOISE_USE_FINDERS = True
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'

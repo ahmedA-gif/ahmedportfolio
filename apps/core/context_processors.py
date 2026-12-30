@@ -1,18 +1,18 @@
+from django.core.cache import cache
+
 from .models import Profile, SocialLink
-from apps.projects.models import Category
-from django.conf import settings
+from .portfolio import PORTFOLIO_EXPERIENCE
+
 
 def global_context(request):
-    """Add global context data available in all templates"""
-    try:
-        profile = Profile.objects.first()
-    except Profile.DoesNotExist:
-        profile = None
-    
+    """Public portfolio information shared across the site."""
+    page = getattr(request.resolver_match, "url_name", None)
     return {
-        'site_profile': profile,
-        'social_links': SocialLink.objects.filter(is_active=True),
-        'project_categories': Category.objects.all(),
-        'DEBUG': settings.DEBUG,
-        'current_year': 2025,
+        "site_profile": Profile.objects.first() if page in {"about", "contact"} else None,
+        "social_links": cache.get_or_set(
+            "portfolio:social-links:v1",
+            lambda: list(SocialLink.objects.filter(is_active=True)),
+            60,
+        ),
+        "portfolio_experience": PORTFOLIO_EXPERIENCE,
     }

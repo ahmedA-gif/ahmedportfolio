@@ -4514,5 +4514,104 @@ body {
 #portfolio-chatbot-notification.show { opacity:1; pointer-events:auto; transform:translateY(0) scale(1);}
 #portfolio-chatbot-notification .notif-icon { font-size: 1.5em; color: #fff; background: #11ecffdd; border-radius: 50%; padding: 7px; display: flex; align-items: center; justify-content: center; box-shadow:0 3px 16px #fff3;}
 @media (max-width:700px){#portfolio-chatbot-notification{right:10px;bottom:90px;}}
+/* Make the AI bubble stand out */
+.ai-message .bubble {
+    background: rgba(0, 255, 208, 0.1);
+    border: 1px solid #00ffd0;
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 15px 15px 15px 0;
+    margin-bottom: 10px;
+    box-shadow: 0 0 10px rgba(0, 255, 208, 0.2);
+}
 
+/* Typing indicator animation */
+#typing-indicator .bubble {
+    font-weight: bold;
+    letter-spacing: 2px;
+    animation: pulse 1.5s infinite;
+}
 
+@keyframes pulse {
+    0% { opacity: 0.4; }
+    50% { opacity: 1; }
+    100% { opacity: 0.4; }
+}
+
+/* Change all links in the chatbot to match your theme */
+.bubble a, .chat-link {
+    color: #00ffd0 !important; /* Neon Cyan */
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px dashed #00ffd0;
+    transition: all 0.3s ease;
+}
+
+/* Hover effect for links */
+.bubble a:hover, .chat-link:hover {
+    color: #ffffff !important;
+    border-bottom: 1px solid #ffffff;
+    text-shadow: 0 0 8px #00ffd0;
+}
+.chat-link {
+    color: #00ffd0 !important; /* This is your Neon Cyan */
+    text-decoration: none;
+    font-weight: bold;
+    border-bottom: 1px solid rgba(0, 255, 208, 0.3);
+}
+
+.chat-link:hover {
+    color: #ffffff !important;
+    text-shadow: 0 0 5px #00ffd0;
+    border-bottom: 1px solid #ffffff;
+}
+
+/* Ensure the container expands with its content */
+/* Fix the Grid Layout */
+.projects-grid {
+    display: grid;
+    /* Changed minmax to 350px to prevent overlapping on medium screens */
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); 
+    gap: 3rem;
+    perspective: 1000px;
+    align-items: stretch; /* Ensures all cards in a row stay the same height */
+}
+
+/* Updated Project Card */
+.project-card {
+    background: transparent;
+    border-radius: 25px;
+    overflow: hidden;
+    transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    
+    /* THE KEY FIX: Change 'height' to 'min-height' */
+    min-height: 580px; 
+    height: 100%; 
+    
+    display: flex;
+    flex-direction: column;
+}
+
+/* Ensure the content inside pushes the footer down correctly */
+.project-content {
+    padding: 2.5rem;
+    flex-grow: 1; /* This pushes the footer to the bottom */
+    display: flex;
+    flex-direction: column;
+    z-index: 2;
+}
+
+.project-description {
+    color: #e0e0e0;
+    margin-bottom: 2rem;
+    line-height: 1.7;
+    font-size: 1.05rem;
+    /* Limit description to prevent massive cards */
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}

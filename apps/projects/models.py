@@ -2,6 +2,20 @@ from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
 
+# First match wins. Titles that match nothing get the abstract knot.
+PROJECT_SHAPES = (
+    ("tower", ("hotel", "booking", "property", "real estate")),
+    ("chart", ("finance", "expense", "budget", "stock", "sales")),
+    ("envelope", ("spam", "email", "mail")),
+    ("code", ("interpreter", "compiler", "programming")),
+    ("cipher", ("cipher", "crypt")),
+    ("digit", ("digit", "handwrit", "hand-writ", "mnist")),
+    ("voice", ("jarvis", "assistant", "voice", "speech")),
+    ("graph", ("recommend", "network", "social")),
+    ("news", ("news", "article")),
+)
+
+
 class Category(models.Model):
     name = models.CharField(max_length=100)
     slug = models.SlugField(unique=True, blank=True)
@@ -38,26 +52,44 @@ class Project(models.Model):
     slug = models.SlugField(unique=True, blank=True)
     description = models.TextField()
     short_description = models.CharField(max_length=300)
-    image = models.ImageField(upload_to='projects/', blank=True)
-    technologies = models.ManyToManyField(Technology)
-    category = models.ForeignKey(Category, on_delete=models.CASCADE)
-    github_url = models.URLField(blank=True)
-    live_url = models.URLField(blank=True)
-    demo_url = models.URLField(blank=True)
+    
+    # Allows database to store NULL and Django Admin to accept empty inputs
+    image = models.ImageField(upload_to='projects/', null=True, blank=True)
+    
+    # Added max_length for longer modern URLs
+    github_url = models.URLField(max_length=500, null=True, blank=True)
+    live_url = models.URLField(max_length=500, null=True, blank=True)
+    demo_url = models.URLField(max_length=500, null=True, blank=True)
+    
+    technologies = models.ManyToManyField('Technology')
+    category = models.ForeignKey('Category', on_delete=models.CASCADE)
+    
     featured = models.BooleanField(default=False)
     is_ai_project = models.BooleanField(default=True)
-    complexity_level = models.CharField(max_length=20, choices=[
-        ('beginner', 'Beginner'),
-        ('intermediate', 'Intermediate'),
-        ('advanced', 'Advanced'),
-        ('expert', 'Expert'),
-    ], default='intermediate')
+    
+    complexity_level = models.CharField(
+        max_length=20, 
+        choices=[
+            ('beginner', 'Beginner'),
+            ('intermediate', 'Intermediate'),
+            ('advanced', 'Advanced'),
+            ('expert', 'Expert'),
+        ], 
+        default='intermediate'
+    )
+    
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     
     def __str__(self):
         return self.title
     
+    @property
+    def shape(self):
+        """The particle object that stands for this project in static/js/signal.js."""
+        title = self.title.lower()
+        return next((shape for shape, words in PROJECT_SHAPES if any(word in title for word in words)), "knot")
+
     def get_absolute_url(self):
         return reverse('project_detail', kwargs={'slug': self.slug})
     

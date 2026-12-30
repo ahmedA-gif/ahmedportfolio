@@ -1,0 +1,25 @@
+{% load static %}
+<dialog id="portfolio-chat" class="portfolio-chat" aria-labelledby="chat-title" data-token-url="{% url 'chat_token' %}" data-endpoint="{% url 'portfolio_chat' %}">
+    <header class="chat-heading">
+        <div><h2 id="chat-title">Ask about Ahmed</h2><p>Portfolio assistant · NVIDIA NIM</p></div>
+        <button type="button" class="chat-close" aria-label="Close chat">×</button>
+    </header>
+    <div class="chat-messages" role="log" aria-live="polite" tabindex="0" aria-label="Chat messages">
+        <p class="chat-message">Ask about Ahmed’s projects, skills, experience, or résumé.</p>
+    </div>
+    <div class="chat-shortcuts" aria-label="Suggested questions">
+        <button type="button" data-question="Which projects should I start with?">Projects</button>
+        <button type="button" data-question="What is Ahmed's experience?">Experience</button>
+        <button type="button" data-question="Can I see the résumé?">Résumé</button>
+    </div>
+    <form class="chat-form">
+        {% if not public_home %}{% csrf_token %}{% endif %}
+        <input type="text" name="question" maxlength="480" placeholder="Ask a question…" autocomplete="off" aria-label="Your question" required>
+        <button type="submit" aria-label="Send question">↑</button>
+    </form>
+    <p class="chat-note">Questions are processed by NVIDIA. Please keep them to the portfolio.</p>
+    <div class="chat-links"><a href="{% static 'cv/muhammad_ahmed_cv.pdf' %}" target="_blank" rel="noopener">Open résumé</a><a href="{% url 'contact' %}">Contact Ahmed</a></div>
+</dialog>
+<button type="button" id="chat-toggle" class="chat-toggle" aria-haspopup="dialog" aria-controls="portfolio-chat" aria-expanded="false" hidden>
+    <span class="chat-toggle-icon" aria-hidden="true"></span> Ask AI
+</button>

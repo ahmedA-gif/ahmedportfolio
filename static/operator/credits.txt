@@ -1,0 +1,4 @@
+Developer adapted and posed from CharacterCreator output (MakeHuman CC0)
+https://github.com/kblood/CharacterCreator
+base_body, clothing_hoodie, clothing_jeans, clothing_shoes, hair_short02
+Loader bundled from Three r184 GLTFLoader, MIT, see ../vendor/three/LICENSE.txt.

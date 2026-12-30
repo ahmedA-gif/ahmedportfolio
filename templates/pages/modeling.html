@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ work.title|default:"Agent-Based Modeling" }} — Muhammad Ahmed Naeem{% endblock %}
+{% block legacy_css %}{% endblock %}
+{% block content %}
+<section class="cinema-shell cinema-section modeling">
+    {% if work %}
+    <a class="cinema-text-link" href="{% url 'modeling' %}">← Agent-Based Modeling</a>
+    <p class="cinema-kicker">{{ work.label }}</p>
+    <h1 class="archive-title">{{ work.title }}</h1>
+    <p class="about-summary">{{ work.summary }}</p>
+    <div class="cinema-actions">
+        <a class="cinema-button cinema-button-primary" href="https://{{ work.host }}.vercel.app/" target="_blank" rel="noopener">Live app{% if work.slug == 'testforge' %} · Vercel sign-in{% endif %} ↗</a>
+        <a class="cinema-button cinema-button-secondary" href="https://github.com/ahmedA-gif/{{ work.repo }}" target="_blank" rel="noopener">Repository{% if work.slug == 'rescuegrid' %} · Private{% endif %} ↗</a>
+        {% if work.slug == 'rescuegrid' %}
+        <a class="cinema-button cinema-button-secondary" href="https://rescuegrid-ai-web.vercel.app/RescueGrid-AI.pdf">Team report ↗</a>
+        {% else %}
+        <a class="cinema-button cinema-button-secondary" href="https://github.com/ahmedA-gif/{{ work.repo }}#readme">Setup guide ↗</a>
+        {% endif %}
+    </div>
+    <h2>Feature walkthrough</h2>
+    {% for title, description in work.steps %}
+    <article class="feature" data-reveal>
+        <div><h3>{{ title }}</h3><p>{{ description }}</p></div>
+        <a href="{% static 'abm/' %}{{ index }}-{{ forloop.counter0 }}.webp" target="_blank" rel="noopener">
+            <img src="{% static 'abm/' %}{{ index }}-{{ forloop.counter0 }}.webp" alt="Enlarge {{ work.title }} — {{ title }}" loading="lazy">
+        </a>
+    </article>
+    {% endfor %}
+    <a class="cinema-text-link" href="{% url 'modeling' %}">← All assignments and project</a>
+    {% else %}
+    <p class="cinema-kicker">Three assignments · One course project</p>
+    <h1 class="archive-title">Agent-Based Modeling</h1>
+    <div class="case-grid">
+        {% for item in works %}
+        <article class="case-card" data-reveal>
+            <a class="case-link" href="{% url 'modeling_detail' item.slug %}">
+                <div class="case-visual"><img src="{% static 'abm/' %}{{ forloop.counter0 }}-{{ item.cover }}.webp" alt=""><span class="case-arrow">↗</span></div>
+                <div class="case-body">
+                    <p class="case-category">{{ item.label }}</p>
+                    <h3>{{ item.title }}</h3>
+                    <p class="case-description">{{ item.summary }}</p>
+                    <p class="cinema-text-link">View {{ item.steps|length }} features, code and demo ↗</p>
+                </div>
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
