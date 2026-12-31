@@ -45,9 +45,12 @@ function attachControls() {
 
     // Scrolling through the pinned room flies the camera into the neural core.
     function scrollDive() {
-        if (!film || motionPreference.matches) return;
+        if (!film || motionPreference.matches || 'plain' in document.documentElement.dataset) return;
         const pinned = parseFloat(getComputedStyle(lab).top) || 0;
-        const travel = (pinned - film.getBoundingClientRect().top) / window.innerHeight;
+        // The room may already sit slightly above its pinned position at rest.
+        const top = film.getBoundingClientRect().top;
+        const rest = Math.max(0, pinned - (top + window.scrollY));
+        const travel = (pinned - top - rest) / window.innerHeight;
         const dive = Math.min(1, Math.max(0, travel / 1.4));
         const fade = Math.min(1, Math.max(0, (travel - 1.3) / .28));
         if (dive === lastDive && fade === Number(lab.dataset.fade || 0)) return;
@@ -61,6 +64,35 @@ function attachControls() {
         navigation?.dive(dive, fade === 1);
     }
     window.addEventListener('scroll', scrollDive, { passive: true });
+
+    // The cue plays the whole opening: a steady scroll that any input hands back.
+    const cue = lab.querySelector('[data-play-intro]');
+    let playing = 0;
+    const stopIntro = () => { cancelAnimationFrame(playing); playing = 0; };
+    cue?.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        // The name comes later in the page than this inline script.
+        const destination = document.getElementById('name');
+        if (!destination || motionPreference.matches || 'plain' in document.documentElement.dataset) return;
+        event.preventDefault();
+        stopIntro();
+        const from = window.scrollY;
+        const box = destination.getBoundingClientRect();
+        const distance = box.top + box.height / 2 - window.innerHeight / 2;
+        const started = performance.now();
+        const step = now => {
+            const t = Math.min(1, (now - started) / 6200);
+            // Creep in, accelerate through the core, then settle on the name.
+            const eased = t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+            window.scrollTo({ top: from + distance * (.35 * t + .65 * eased), behavior: 'instant' });
+            if (t < 1) playing = requestAnimationFrame(step);
+            else { playing = 0; destination.focus({ preventScroll: true }); }
+        };
+        playing = requestAnimationFrame(step);
+    });
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+        window.addEventListener(type, () => { if (playing) stopIntro(); }, { passive: true });
+    }
     window.addEventListener('resize', scrollDive);
     scrollDive();
 
@@ -311,6 +343,8 @@ async function setupScene(THREE, labWorld, context, gallery) {
     let drag;
     let wake = true;
     let dive = 0;
+    let idle = 0;
+    let lured = !lab.closest('[data-dive]');
     let gone = false;
     const coreEye = new THREE.Vector3();
     const coreTarget = new THREE.Vector3(.75, 2.2, -2.65);
@@ -476,10 +510,18 @@ async function setupScene(THREE, labWorld, context, gallery) {
         if (!inView || lost || gone || document.hidden || !bounds?.width) return;
 
         const isMoving = movingSince > 0;
-        const interval = isMoving || drag || keys.size || dive ? 0 : 31;
+        const interval = isMoving || drag || keys.size || dive || idle > 3 ? 0 : 31;
         if (wake || now - lastRender >= interval) {
             const delta = lastRender ? Math.min((now - lastRender) / 1000, .06) : 0;
-            if (motionAllowed()) sceneTime += delta * (1 + dive * dive * 7);
+            // Until the first scroll, an idle camera leans toward the core and
+            // back, showing that the room can be entered.
+            if (lured || dive || isMoving || drag || position !== 'entry' || !motionAllowed()) idle = 0;
+            else idle += delta;
+            const lean = idle > 3 ? Math.sin(Math.PI * Math.min(1, (idle - 3) / 2.6)) ** 2 : 0;
+            if (idle > 5.6) idle = -2.5;
+            lab.toggleAttribute('data-luring', lean > .05);
+            const depth = Math.max(dive, lean * .2);
+            if (motionAllowed()) sceneTime += delta * (1 + depth * depth * 7);
             let burst = 0;
             let easing = 1;
             if (isMoving) {
@@ -512,29 +554,29 @@ async function setupScene(THREE, labWorld, context, gallery) {
             // Interpolate orientation directly so a 180-degree turn never flips at the midpoint.
             if (isMoving) camera.quaternion.slerpQuaternions(startRotation, endRotation, easing);
             else camera.lookAt(cameraTarget);
-            if (dive > 0) {
+            if (depth > 0) {
                 // Creep, then fall: orbit a quarter turn while the lens opens up.
-                const fall = dive * dive * (3 - 2 * dive);
-                const plunge = Math.pow(dive, 2.2);
-                const angle = -.95 * Math.sin(Math.PI * Math.min(1, dive * 1.05)) * (1 - plunge * .4);
+                const fall = depth * depth * (3 - 2 * depth);
+                const plunge = Math.pow(depth, 2.2);
+                const angle = -.95 * Math.sin(Math.PI * Math.min(1, depth * 1.05)) * (1 - plunge * .4);
                 const reach = THREE.MathUtils.lerp(camera.position.distanceTo(coreTarget), .62, plunge);
                 coreEye.set(
                     coreTarget.x + Math.sin(angle) * reach,
                     coreTarget.y + (1 - plunge) * 1.5,
                     coreTarget.z + Math.cos(angle) * reach,
                 );
-                const shake = motionAllowed() ? Math.max(0, dive - .45) * .16 : 0;
+                const shake = motionAllowed() ? Math.max(0, depth - .45) * .16 : 0;
                 camera.position.lerp(coreEye, fall);
                 camera.position.x += Math.sin(now * .061) * shake;
                 camera.position.y += Math.sin(now * .083 + 1) * shake;
                 plungeRotation.setFromRotationMatrix(rotationMatrix.lookAt(camera.position, coreTarget, camera.up));
-                camera.quaternion.slerp(plungeRotation, Math.min(1, dive * 2.6));
-                camera.rotateZ(Math.sin(dive * Math.PI) * .13);
+                camera.quaternion.slerp(plungeRotation, Math.min(1, depth * 2.6));
+                camera.rotateZ(Math.sin(depth * Math.PI) * .13);
                 camera.fov += 46 * plunge;
                 camera.updateProjectionMatrix();
-                burst = Math.max(burst, dive * dive * 5.5);
+                burst = Math.max(burst, depth * depth * 5.5);
             }
-            renderer.toneMappingExposure = 1.3 + dive * dive * 1.6;
+            renderer.toneMappingExposure = 1.3 + depth * depth * 1.6;
             camera.updateMatrixWorld();
 
             crewCenter.set(2.42,1.47,-.28).applyMatrix4(camera.matrixWorldInverse);
@@ -666,6 +708,7 @@ async function setupScene(THREE, labWorld, context, gallery) {
     viewport.addEventListener('pointercancel', releaseDrag);
     viewport.addEventListener('lostpointercapture', releaseDrag);
 
+    lab.addEventListener('pointermove', () => { if (idle > 0 && idle < 3) idle = 0; }, { passive: true });
     motionPreference.addEventListener('change', stopMotion);
     compactView.addEventListener('change', resize);
     const resizeObserver = new ResizeObserver(resize);
@@ -707,6 +750,7 @@ async function setupScene(THREE, labWorld, context, gallery) {
         move, track,
         dive(amount, finished) {
             dive = amount;
+            if (amount) lured = true;
             gone = finished;
             requestRender();
         },

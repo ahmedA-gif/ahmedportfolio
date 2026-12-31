@@ -75,6 +75,26 @@ const makers = {
         return () => { const [x, y, tone] = pick(); return [x, y * .6, spread(.035), tone * .8 + R() * .2]; };
     },
 
+    // An eye inside a detection frame. It follows the visitor and blinks.
+    eye: () => () => {
+        const part = R();
+        if (part < .56) {
+            const fibre = Math.floor(R() * 130), a = (fibre + spread(.3)) / 130 * TAU;
+            const inner = .19 + hash(fibre) * .05, r = inner + (.47 - inner) * Math.pow(R(), .8);
+            const crypt = Math.abs(Math.sin(fibre * 1.7 + r * 21));
+            return [Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(1 - r * r) * .32 - .1, clamp(1.25 - r * 2.3 + crypt * .25)];
+        }
+        if (part < .64) { const a = R() * TAU, r = .485 + gauss() * .014; return [Math.cos(a) * r, Math.sin(a) * r, .17, .05]; }
+        if (part < .66) { const [x, y] = ball(.045); return [x + .15, y + .17, .36, 1]; }
+        const x = spread(1.15), open = Math.pow(1 - (x / 1.15) ** 2, .72);
+        if (part < .78) return [x, open * .66 + gauss() * .016, .12 * open, .55];
+        if (part < .83) return [x * .97, open * .62 + .17 + gauss() * .01, .04, .15];
+        if (part < .91) return [x, -open * .5 + gauss() * .012, .1 * open, .35];
+        if (part < .95) { const y = lerp(-.5, .66, R()) * open; return [x, y, -.02, 0]; }
+        const side = R() < .5 ? -1 : 1, level = R() < .5 ? -1 : 1, along = R() * .26;
+        return R() < .5 ? [side * (1.36 - along), level * .98, .1, 1] : [side * 1.36, level * (.98 - along), .1, 1];
+    },
+
     // A hotel at night: lit rooms, floor slabs, a podium and its street reflection.
     tower() {
         const w = .46, d = .3, floors = 15, columns = 7;
@@ -332,19 +352,20 @@ const makers = {
 // c: two tones, turn: resting yaw, sway: how far it swings, reach: half width in shape units.
 const looks = {
     seed:     { c: [0xff7a33, 0xffffff], size: 1, gain: .5 },
-    name:     { c: [0xffe9dc, 0xff5b1f], sway: .16, size: 2.25, reach: 1.06, wide: true, gain: 1.75, grain: 1.55 },
-    tower:    { c: [0x3f7fb0, 0xffb347], turn: .55, sway: .35, tilt: .1, size: 1.48, reach: 1, solid: .72, gain: 1.25 },
-    chart:    { c: [0x1f8f7a, 0xd8ff5a], turn: -.4, sway: .32, tilt: .14, size: 1.45, reach: 1.25 },
-    envelope: { c: [0xc9d6e4, 0xff2e3d], turn: .3, sway: .4, size: 1.4, reach: 1.1 },
-    code:     { c: [0x7ea2ff, 0xff8a3c], turn: -.35, sway: .4, size: 1.35, reach: 1.25, gain: 1.2 },
-    cipher:   { c: [0xa06a2a, 0xfff0b8], turn: .28, sway: .3, tilt: .12, size: 1.45, reach: 1.62, solid: .85, gain: 1.35 },
-    digit:    { c: [0x2e5fd0, 0xeaf4ff], turn: -.38, sway: .26, tilt: .1, size: 1.4, reach: 1.05, gain: 1.3 },
-    voice:    { c: [0x1fa7c9, 0xffffff], sway: .5, size: 1.4, reach: 1.25, wave: 1, solid: .45, gain: 1.3 },
-    graph:    { c: [0xd0479f, 0xffd9a0], sway: .9, size: 1.45, reach: 1.15 },
-    news:     { c: [0xe9e4da, 0xff3b24], turn: .2, sway: .22, size: 1.4, reach: 1.2, gain: 1.3 },
-    knot:     { c: [0x2fa39a, 0xff7a3c], sway: .7, size: 1.5, reach: 1.1 },
-    brain:    { c: [0x1d4a63, 0xffb088], turn: 1.8, sway: .32, tilt: .12, size: 1.6, reach: 1.22, solid: 1, gain: 1.7 },
-    hole:     { c: [0xff4a12, 0xffe2b8], tilt: .24, size: 1.42, reach: 1.35, swirl: 1, gain: 1.5 },
+    name:     { c: [0xffe9dc, 0xff5b1f], sway: .16, size: 2, reach: 1.06, kind: 1, wide: true, gain: 1.75, grain: 1.55 },
+    eye:      { c: [0x2f7fa6, 0xffa25a], sway: .16, size: 1.55, reach: 1.42, kind: 12, gain: 1.45 },
+    tower:    { c: [0x3f7fb0, 0xffb347], turn: .55, sway: .35, tilt: .1, size: 1.48, reach: 1, solid: .72, kind: 2, gain: 1.25 },
+    chart:    { c: [0x1f8f7a, 0xd8ff5a], turn: -.4, sway: .32, tilt: .14, size: 1.45, reach: 1.25, kind: 3 },
+    envelope: { c: [0xc9d6e4, 0xff2e3d], turn: .3, sway: .4, size: 1.4, reach: 1.1, kind: 4 },
+    code:     { c: [0x7ea2ff, 0xff8a3c], turn: -.35, sway: .4, size: 1.35, reach: 1.25, kind: 5, gain: 1.2 },
+    cipher:   { c: [0xa06a2a, 0xfff0b8], turn: .28, sway: .3, tilt: .12, size: 1.45, reach: 1.62, kind: 6, solid: .85, gain: 1.35 },
+    digit:    { c: [0x2e5fd0, 0xeaf4ff], turn: -.38, sway: .26, tilt: .1, size: 1.4, reach: 1.05, kind: 7, gain: 1.3 },
+    voice:    { c: [0x1fa7c9, 0xffffff], sway: .5, size: 1.4, reach: 1.25, kind: 8, solid: .45, gain: 1.3 },
+    graph:    { c: [0xd0479f, 0xffd9a0], sway: .9, size: 1.45, reach: 1.15, kind: 9 },
+    news:     { c: [0xe9e4da, 0xff3b24], turn: .2, sway: .22, size: 1.4, reach: 1.2, kind: 10, gain: 1.3 },
+    knot:     { c: [0x2fa39a, 0xff7a3c], sway: .7, size: 1.5, reach: 1.1, kind: 11 },
+    brain:    { c: [0x1d4a63, 0xffb088], turn: 1.8, sway: .32, tilt: .12, size: 1.6, reach: 1.22, solid: 1, kind: 11, gain: 1.7 },
+    hole:     { c: [0xff4a12, 0xffe2b8], tilt: .24, size: 1.42, reach: 1.35, swirl: 1, kind: 13, gain: 1.5 },
 };
 
 /* ---------- Renderer ---------- */
@@ -354,33 +375,113 @@ precision highp float;
 layout(location=0) in vec4 a;
 layout(location=1) in vec4 b;
 layout(location=2) in vec4 s;
-uniform vec2 view, offset, swirl, wave;
+uniform vec2 view, offset, swirl, kind, gaze;
 uniform vec3 a0, a1, b0, b1;
 uniform vec4 pointer, pulse;
-uniform float solid, stage, time, size, yaw, tilt, bang, scatter, grain, gain;
+uniform float solid, stage, time, size, yaw, tilt, bang, scatter, grain, gain, rush, style, travel;
 out vec4 tint;
 out float blur;
 const float DEPTH = 4.2, LENS = 2.1;
-vec3 alive(vec4 p, float spin, float breath) {
+mat2 turn(float angle) { return mat2(cos(angle), sin(angle), -sin(angle), cos(angle)); }
+float bell(float x, float sharp) { return exp(-x * x * sharp); }
+float noise1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+// Every object keeps doing its own job after it has formed.
+vec3 alive(vec4 p, int kind, out float lit) {
     vec3 q = p.xyz;
-    if (spin > .5 && p.w < .5) {
-        float angle = time * .75 / pow(max(length(q.xz), .3), 1.5);
-        q.xz = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * q.xz;
-    }
-    if (breath > .5) {
-        float around = atan(q.y, q.x);
-        q *= 1. + .055 * sin(around * 5. + time * 3.1) * sin(around * 3. - time * 2.3) + .035 * sin(q.y * 9. - time * 4.);
+    lit = 1.;
+    if (kind == 1) {                         // name: light sweeps across the letters
+        lit = .82 + 1.5 * bell(q.x + q.y * .5 + 1.9 - mod(time * .85, 5.2), 16.);
+    } else if (kind == 2) {                  // hotel: rooms switch on and off, a lift climbs
+        if (p.w > .65) {
+            float room = floor((q.y + .72) * 10.) * 7. + floor(q.x * 7.6) + sign(q.z) * 40.;
+            lit = .25 + 1.1 * step(.3, noise1(room + floor(time * .45 + noise1(room) * 3.)));
+        }
+        lit += 1.6 * bell(q.y + .72 - abs(mod(time * .22, 2.) - 1.) * 1.5, 900.) * step(.4, q.x);
+    } else if (kind == 3) {                  // finance: the market moves
+        float bar = p.w > .9 ? (q.x + 1.04) / .26 : floor((q.x + 1.17) / .26);
+        q.y = -.85 + (q.y + .85) * (1. + .16 * sin(time * 1.5 + bar * .9) * step(-.84, q.y));
+        lit = .85 + step(.9, p.w) * 1.8 * bell(q.x + 1.2 - mod(time * .8, 3.), 30.);
+    } else if (kind == 4) {                  // spam: the cross slams down and the letter recoils
+        float beat = mod(time, 4.2), away = exp(-beat * 5.5), knock = exp(-beat * 5.) * sin(beat * 34.) * smoothstep(.0, .12, beat);
+        if (q.z > .2) { q.z += away * 1.6; q.xy *= 1. + away * .9; lit = 1. + 1.4 * exp(-beat * 2.4); }
+        else q.xy = turn(knock * .11) * q.xy - vec2(0., knock * .07);
+    } else if (kind == 5) {                  // code: lines type themselves
+        if (abs(q.x) < .6 && abs(q.y) < .75) {
+            float row = floor((.66 - q.y) / .17), typed = mod(time * 1.5, 12.);
+            float cursor = typed - row - (q.x + .5) * .85;
+            lit = .1 + smoothstep(0., .04, cursor) * 1.0 + 2.2 * bell(cursor - .04, 160.);
+        } else lit = .9 + .25 * sin(time * 2.);
+    } else if (kind == 6) {                  // cipher: rings spin, then lock one after another
+        float ring = floor((q.x + 1.08) / .36), clock = mod(time, 9.), lock = 1.4 + ring * .7;
+        if (ring >= 0. && ring < 6.) {
+            float left = 1. - smoothstep(0., lock, clock);
+            q.yz = turn(left * 6.28318 * (1. + mod(ring, 3.)) * (mod(ring, 2.) * 2. - 1.)) * q.yz;
+            lit = 1. + step(.9, p.w) * 1.9 * exp(-max(0., clock - lock) * 1.6) * step(lock, clock);
+        }
+    } else if (kind == 7) {                  // digit: the classifier reads the page
+        float scan = bell(q.y - 1.25 + mod(time * .62, 3.1), 46.);
+        lit = .8 + scan * 2.2;
+        q.z += scan * .16 * step(.05, p.w);
+    } else if (kind == 8) {                  // voice: speech runs around the ring
+        float around = atan(q.y, q.x), far = length(q.xy);
+        float talk = .55 + .45 * sin(time * 1.1) * sin(time * .37 + 1.);
+        if (p.w > .6) q.xy *= 1. + (far - .82) * talk * (1.1 * sin(around * 9. + time * 6.) + .8 * sin(around * 4. - time * 4.));
+        else q *= 1. + talk * (.07 * sin(around * 5. + time * 3.1) * sin(around * 3. - time * 2.3) + .05 * sin(q.y * 9. - time * 4.));
+        lit = .85 + talk * .4;
+    } else if (kind == 9) {                  // recommendations: signals leave the reader
+        float r = length(q);
+        lit = .7 + 1.9 * bell(r - mod(time * .55, 1.7), 60.) + .5 * bell(r, 30.);
+        q *= 1. + .03 * sin(time * 1.4 + r * 6.);
+    } else if (kind == 10) {                 // fake news: the false half keeps coming apart
+        float loose = max(0., p.w - .45);
+        float pull = .5 - .5 * cos(time * .8);
+        q += loose * pull * vec3(.75, sin(q.y * 9. + time) * .5, .9 * cos(q.y * 13.));
+        lit = 1. + loose * pull * .8;
+    } else if (kind == 11) {                 // brain: thoughts fire across the cortex
+        float a = sin(dot(q, vec3(2.1, 3.3, 1.6)) - time * 1.5), b = sin(dot(q, vec3(-2.7, 1.2, 2.9)) - time * 1.15 + 2.);
+        lit = .8 + 2. * pow(max(a, 0.), 14.) + 1.7 * pow(max(b, 0.), 14.);
+    } else if (kind == 12) {                 // eye: watches, dilates, blinks
+        if (abs(q.x) < 1.2 && abs(q.y) < .86) {
+            float r = length(q.xy);
+            if (r < .56 && q.z > .1) {
+                float wide = .5 + .5 * sin(time * .7);
+                q.xy *= 1. + (wide - .5) * .5 * smoothstep(.47, .18, r) * step(r, .48);
+                q.xy += gaze * vec2(.3, .13);
+                q.z += dot(q.xy, gaze) * .12;
+                float lid = pow(max(0., 1. - pow(q.x / 1.15, 2.)), .72);
+                lit = step(q.y, lid * .66) * step(-lid * .5, q.y);
+            }
+            float shut = exp(-pow((fract(time / 5.3) - .5) * 42., 2.));
+            q.y = mix(q.y, -.12 + q.y * .06, shut);
+        } else {
+            q.xy *= 1. + .035 * sin(time * 2.2);
+            lit = .7 + .6 * step(.35, fract(time * .8));
+        }
+    } else if (kind == 13 && p.w < .5) {     // black hole: the disc orbits
+        q.xz = turn(time * .75 / pow(max(length(q.xz), .3), 1.5)) * q.xz;
     }
     return q;
 }
 void main() {
     float local = clamp((stage * 1.45 - s.x * .45), 0., 1.);
     local = local * local * (3. - 2. * local);
-    vec3 p = mix(alive(a, swirl.x, wave.x), alive(b, swirl.y, wave.y), local);
+    float litA, litB;
+    vec3 fromA = alive(a, int(kind.x), litA), toB = alive(b, int(kind.y), litB);
+    vec3 p = mix(fromA, toB, local);
+    float lit = mix(litA, litB, local);
     float flight = sin(3.14159 * local);
     vec3 way = normalize(s.xyz - .5);
     vec3 flow = sin(p.yzx * 2.7 + way * 2.4 + time * .5) + .5 * sin(p.zxy * 5.3 - time * .7 + s.w * 6.);
-    p += flow * (flight * .42 + scatter * .8) + way * scatter * 1.5 * s.y;
+    p += flow * (flight * (style < .5 ? .42 : .16) + scatter * .8) + way * scatter * 1.5 * s.y;
+    if (style > .5 && style < 1.5) {         // pulled into a vortex
+        p.xz = turn(flight * 4.2 * (1.3 - .5 * length(p.xz))) * p.xz;
+        p.xz *= 1. - flight * .45;
+        p.y += flight * (s.y - .5) * 1.5;
+    } else if (style > 1.5) {                // sheared apart in slabs
+        float slab = floor(p.y * 7.);
+        p.x += flight * (noise1(slab) - .5) * 3.4;
+        p.z += flight * (noise1(slab + 9.) - .5) * 2.2;
+    }
     p += way * flight * bang * (1. + s.y * 2.6);
     p += .006 * sin(time * 1.7 + s.xyz * 50.);
     float c = cos(yaw), n = sin(yaw), d = cos(tilt), m = sin(tilt);
@@ -391,10 +492,13 @@ void main() {
     hidden = 1. - (1. - hidden) * mix(1., smoothstep(-.1, .2, p.z), solid);
     p *= size;
     p.xy += offset;
+    // Fast scrolling drags a wake out of the object.
+    p.y += rush * s.y * s.y * .75;
+    p.z += abs(rush) * (s.z - .4) * .7;
     bool dust = s.w > .975;
     if (dust) {
         vec3 room = vec3(view.x / view.y * 2.6, 2.6, 2.9);
-        p = (fract(s.xyz * 7.13 + vec3(time * .006, time * .011 * (.4 + s.x), 0.)) * 2. - 1.) * room;
+        p = (fract(s.xyz * 7.13 + vec3(time * .006, time * .011 * (.4 + s.x) + travel * (.12 + .3 * s.z), 0.)) * 2. - 1.) * room;
     }
     vec2 away = p.xy - pointer.xy;
     float near = pointer.z * exp(-dot(away, away) * 5.5);
@@ -413,7 +517,7 @@ void main() {
     blur = clamp(soft * .35, 0., 1.);
     vec3 tone = mix(mix(a0, a1, a.w), mix(b0, b1, b.w), local);
     float glint = .72 + .28 * sin(time * (1. + s.y * 3.) + s.x * 40.);
-    float energy = gain * glint * pow(min(1., dot0 / width), 1.6) * (1. - hidden);
+    float energy = gain * glint * (dust ? 1. : lit) * pow(min(1., dot0 / width), 1.6) * (1. - hidden);
     energy *= 1. + flight * .5 + hit * 2.5 + near;
     tone = mix(tone, vec3(1., .93, .86), clamp(hit * .7 + flight * bang * .3, 0., 1.));
     tint = vec4(tone * energy * (dust ? .6 : 1.), 1.);
@@ -454,6 +558,8 @@ void main() {
 }`;
 
 const INK = rgb(0x05070b);
+// A moment when every object is complete: lines typed, rings locked, eye open.
+const SETTLED = 7.4;
 
 class Engine {
     constructor(canvas, count) {
@@ -515,7 +621,7 @@ class Engine {
         }
         return this.shapes.get(name);
     }
-    draw({ x = 0, y = 0, width, height, from, to = from, stage = 0, time, scatter = 0, offsetFrom, offsetTo = offsetFrom,
+    draw({ x = 0, y = 0, width, height, from, to = from, stage = 0, time, scatter = 0, rush = 0, style = 0, travel = 0, gaze = [0, 0], offsetFrom, offsetTo = offsetFrom,
         zone = 1, pointer = [0, 0, 0], lean = [0, 0], pulse = [0, 0, 0, 0], ratio = 1, zoom = 1, light = 1 }) {
         const { gl } = this;
         const A = looks[from], B = looks[to];
@@ -552,7 +658,11 @@ class Engine {
         set('view', width, height);
         set('offset', ...center);
         set('swirl', A.swirl || 0, B.swirl || 0);
-        set('wave', A.wave || 0, B.wave || 0);
+        set('kind', A.kind || 0, B.kind || 0);
+        set('gaze', ...gaze);
+        set('rush', rush);
+        set('style', style);
+        set('travel', travel);
         ['a0', 'a1', 'b0', 'b1'].forEach((name, i) => set(name, ...colors[i]));
         set('pointer', ...pointer, 0);
         set('pulse', ...pulse);
@@ -574,6 +684,38 @@ class Engine {
     }
 }
 
+/* ---------- Type that assembles with the particles ---------- */
+
+function wordsOf(element) {
+    const text = element.textContent.trim();
+    element.setAttribute('aria-label', text);
+    element.replaceChildren(...text.split(/\s+/).flatMap(word => {
+        const span = document.createElement('span');
+        span.ariaHidden = 'true';
+        span.textContent = word;
+        return [span, ' '];
+    }));
+    return [...element.children];
+}
+function lettersOf(element) {
+    const text = element.textContent.trim();
+    element.setAttribute('aria-label', text);
+    let order = 0;
+    // Break only where the plain title could: after spaces and hyphens.
+    element.replaceChildren(...text.split(/(?<=[\s-])/).flatMap(part => {
+        const word = document.createElement('span');
+        word.className = 'letters';
+        word.ariaHidden = 'true';
+        for (const letter of part.trim()) {
+            const span = document.createElement('span');
+            span.textContent = letter;
+            span.style.cssText = `--i:${order++};--x:${Math.round(spread(130))}px;--y:${Math.round(spread(110))}px;--r:${Math.round(spread(80))}deg`;
+            word.append(span);
+        }
+        return /\s$/.test(part) ? [word, ' '] : [word];
+    }));
+}
+
 /* ---------- Home film ---------- */
 
 function film(section) {
@@ -581,12 +723,16 @@ function film(section) {
     const chapters = [...section.querySelectorAll('[data-shape]')].filter(chapter => chapter.offsetParent !== null);
     const ticks = new Map([...section.querySelectorAll('.signal-index a')].map(link => [link.hash.slice(1), link]));
     const pauseButton = section.querySelector('[data-signal-pause]');
-    let engine, frame = 0, last = 0, time = 0, inView = false, paused = false, position = -1;
+    let engine, frame = 0, last = 0, time = reduced.matches ? SETTLED : 0, inView = false, paused = false, position = -1;
     let quality = 1, centers = [], active;
     const pace = { frames: 0, sum: 0, before: 0, step: 0, undo: null };
     const pointer = [0, 0, 0], goal = [0, 0, 0], lean = [0, 0];
     const pulse = [0, 0, 0, 0];
     const still = () => paused || reduced.matches;
+    const bio = section.querySelector('[data-read]');
+    const words = bio && !reduced.matches ? wordsOf(bio) : [];
+    const story = bio?.closest('.chapter');
+    if (!reduced.matches) section.querySelectorAll('.chapter-project h2 a, .chapter-skills h2, .chapter-contact h2').forEach(lettersOf);
 
     function build() { engine = new Engine(canvas, compact.matches ? 24000 : 64000); }
     function measure() {
@@ -614,6 +760,18 @@ function film(section) {
     const place = chapter => compact.matches
         ? [0, chapter.dataset.at === 'center' ? .12 : .34]
         : [chapter.dataset.at === 'center' ? 0 : chapter.dataset.at === 'left' ? -.46 : .46, chapter.dataset.lift ? Number(chapter.dataset.lift) : 0];
+
+    // The eye looks at the pointer, or glances around on its own.
+    const look = [0, 0];
+    function gazeAt(at) {
+        const wide = canvas.clientWidth / canvas.clientHeight * 2;
+        const glance = Math.floor(time / 1.9);
+        const aim = pointer[2] > .3
+            ? [clamp((pointer[0] - at[0] * wide) / 1.6, -1, 1), clamp((pointer[1] - at[1] * 2) / 1.3, -1, 1)]
+            : [(hash(glance) - .5) * 1.5, (hash(glance, 5) - .5) * .9];
+        for (let i = 0; i < 2; i++) look[i] = still() ? 0 : lerp(look[i], aim[i], .16);
+        return look;
+    }
 
     function mark(index) {
         if (active === chapters[index]) return;
@@ -657,6 +815,11 @@ function film(section) {
         if (position < 0 || reduced.matches || Math.abs(wanted - position) > 2.5) position = wanted;
         else position += (wanted - position) * (1 - Math.exp(-9 * Math.min(delta, .05)));
         mark(Math.round(wanted));
+        if (words.length) {
+            const box = story.getBoundingClientRect();
+            const read = clamp(((innerHeight / 2 - box.top) / box.height - .2) / .27) * words.length;
+            words.forEach((word, i) => word.style.setProperty('--read', clamp(read - i + .2).toFixed(2)));
+        }
         const index = Math.min(Math.floor(position), chapters.length - 2);
         const part = position - index;
         const stage = reduced.matches ? Math.round(part) : smooth(.2, .8, part);
@@ -668,6 +831,8 @@ function film(section) {
         engine.draw({
             width: canvas.width, height: canvas.height, ratio: canvas.height / canvas.clientHeight,
             from: chapters[index].dataset.shape, to: chapters[index + 1].dataset.shape, stage, time,
+            rush: still() ? 0 : clamp((wanted - position) * 1.6, -1, 1), style: index ? index % 3 : 0, travel: position,
+            gaze: gazeAt(place(chapters[position - index < .5 ? index : index + 1])),
             offsetFrom: place(chapters[index]), offsetTo: place(chapters[index + 1]),
             zone: compact.matches ? .8 : .47, zoom: compact.matches ? .72 : 1, pointer: push, lean: still() ? [0, 0] : lean, pulse,
         });
@@ -734,7 +899,7 @@ function views(canvases) {
     let engine = new Engine(shared, count);
     shared.addEventListener('webglcontextlost', event => event.preventDefault());
     shared.addEventListener('webglcontextrestored', () => { engine = new Engine(shared, count); wake(); });
-    let frame = 0, last = 0, time = 0;
+    let frame = 0, last = 0, time = reduced.matches ? SETTLED : 0;
     const items = canvases.map(canvas => {
         const item = { canvas, context: canvas.getContext('2d', { alpha: false }), visible: false, scatter: reduced.matches ? 0 : 1, pointer: [0, 0, 0], goal: [0, 0, 0], drawn: false };
         const area = canvas.closest('a, section, article') || canvas;
@@ -775,6 +940,7 @@ function views(canvases) {
             engine.draw({
                 x: 0, y: shared.height - height, width, height, from: item.canvas.dataset.shape, time, scatter: item.scatter,
                 offsetFrom: compact.matches ? [0, center[1]] : center, zone: .84, light: 1.45, pointer: item.pointer, zoom: Number(item.canvas.dataset.zoom || .92),
+                gaze: [clamp(item.pointer[0] - center[0] * width / height * 2, -1, 1) * item.pointer[2], clamp(item.pointer[1], -1, 1) * item.pointer[2]],
                 lean: [item.pointer[0] * .5 * item.pointer[2], item.pointer[1] * .5 * item.pointer[2]], ratio: height / item.canvas.clientHeight,
             });
             item.context.drawImage(shared, 0, 0, width, height, 0, 0, width, height);
@@ -797,7 +963,8 @@ try {
     const canvases = [...document.querySelectorAll('canvas[data-shape]')];
     if (canvases.length) views(canvases);
 } catch (error) {
-    // The written content and CSS backgrounds stand on their own without WebGL.
+    // Without WebGL the same content collapses into a plain, readable page.
+    document.documentElement.dataset.plain = '';
     console.warn('Particle field unavailable', error);
 }
 })();

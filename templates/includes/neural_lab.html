@@ -13,6 +13,12 @@
 
     <div class="lab-flash" aria-hidden="true"></div>
 
+    <a class="lab-cue" href="#name" data-play-intro>
+        <span class="lab-cue-ring" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="22" pathLength="1"/></svg><i></i></span>
+        <span class="lab-cue-words"><strong>Scroll to meet Ahmed</strong><small>or press to play the intro</small></span>
+        <span class="lab-cue-words" aria-hidden="true"><strong>Keep scrolling</strong></span>
+    </a>
+
     <div class="lab-intro">
         <p class="lab-label"><span class="lab-signal" aria-hidden="true"></span> Muhammad Ahmed Naeem</p>
         <h1>Neural<span class="lab-glitch">Lab<span>.</span></span></h1>
@@ -57,7 +63,7 @@
             {% if featured_projects %}
             <ul class="lab-project-links">
                 {% for project in featured_projects %}
-                <li><a href="{{ project.get_absolute_url }}">{{ project.title }} <span aria-hidden="true">↗</span></a></li>
+                <li><a href="{{ project.get_absolute_url }}">{{ project.display_title }} <span aria-hidden="true">↗</span></a></li>
                 {% endfor %}
             </ul>
             {% endif %}
@@ -110,7 +116,7 @@
     <div class="lab-controls">
         <div class="lab-control-label">
             <p class="lab-label">Room controls</p>
-            <span data-look-hint hidden>Drag to look around<span class="lab-scroll-hint"> · Scroll to enter the core</span></span>
+            <span data-look-hint hidden>Drag to look around</span>
         </div>
         <nav class="lab-dock" aria-label="Explore the Neural Lab">
             <a data-visit="vault" href="{% url 'project_list' %}"><span class="lab-dock-icon" aria-hidden="true">▤</span><span><strong>Project vault</strong><small>Featured work</small></span></a>

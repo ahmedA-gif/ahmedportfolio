@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
-{% block title %}{{ project.title }} — Muhammad Ahmed Naeem{% endblock %}
+{% block title %}{{ project.display_title }} — Muhammad Ahmed Naeem{% endblock %}
 {% block description %}{{ project.short_description }}{% endblock %}
 {% block content %}
 <article class="cinema-shell cinema-section study">
     <div class="signal-hero" aria-hidden="true"><canvas data-shape="{{ project.shape }}" data-x=".5" data-zoom=".88"></canvas></div>
     <a class="cinema-text-link" href="{% url 'project_list' %}">← All projects</a>
     <p class="cinema-kicker">{{ project.category.name }} · {{ project.get_complexity_level_display }} · {{ project.created_date|date:"M Y" }}</p>
-    <h1 class="archive-title">{{ project.title }}</h1>
+    <h1 class="archive-title">{{ project.display_title }}</h1>
     <p class="about-summary">{{ project.short_description }}</p>
     <ul class="cinema-tags">
         {% for tech in project.technologies.all %}<li>{{ tech.name }}</li>{% endfor %}
@@ -16,7 +16,7 @@
         {% if project.live_url %}<a class="cinema-button cinema-button-secondary" href="{{ project.live_url }}">Live site ↗</a>{% endif %}
         {% if project.demo_url %}<a class="cinema-button cinema-button-secondary" href="{{ project.demo_url }}">Demo ↗</a>{% endif %}
     </div>
-    {% if project.image %}<img src="{{ project.image.url }}" alt="{{ project.title }}">{% endif %}
+    {% if project.image %}<img src="{{ project.image.url }}" alt="{{ project.display_title }}">{% endif %}
     <div class="study-copy" data-reveal>{{ project.description|linebreaks }}</div>
     <a class="cinema-text-link" href="{% url 'contact' %}">Discuss a project ↗</a>
 </article>

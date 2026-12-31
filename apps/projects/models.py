@@ -1,3 +1,5 @@
+import re
+
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
@@ -84,6 +86,16 @@ class Project(models.Model):
     def __str__(self):
         return self.title
     
+    @property
+    def display_title(self):
+        """A readable name for titles saved in repository style, e.g. "spam-detection"."""
+        if " " in self.title or not re.search(r"[-_]", self.title):
+            return self.title
+        words = " ".join(re.split(r"[-_]+", self.title.strip("-_")))
+        # Keep the common compound together.
+        words = re.sub(r"\bhand written\b", "handwritten", words, flags=re.IGNORECASE)
+        return words[:1].upper() + words[1:]
+
     @property
     def shape(self):
         """The particle object that stands for this project in static/js/signal.js."""

@@ -4,8 +4,10 @@ from unittest.mock import patch
 
 from django.core.cache import cache
 from django.middleware.csrf import get_token
-from django.test import Client, RequestFactory, SimpleTestCase, override_settings
+from django.test import Client, RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+
+from apps.projects.models import Category, Project
 
 from .portfolio_chat import Fact
 
@@ -119,3 +121,55 @@ class PortfolioChatTests(SimpleTestCase):
         result = client.post(self.url, {}, content_type="application/json",
                              HTTP_X_CSRFTOKEN=token.json()["token"])
         self.assertEqual(result.status_code, 400)
+
+
+class HomeFilmTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_titles_choose_their_particle_shape(self):
+        expected = {
+            "Hotel Management System": "tower",
+            "Personal Finance Tracker": "chart",
+            "spam-detection": "envelope",
+            "AhmedLang Interpreter": "code",
+            "cipher-decryption": "cipher",
+            "hand-written-digits-recognition": "digit",
+            "Jarvis-AI-assistant": "voice",
+            "personalized-recommendation-system": "graph",
+            "True-and-fake-news-prediction": "news",
+            "Something entirely new": "knot",
+        }
+        self.assertEqual({title: Project(title=title).shape for title in expected}, expected)
+
+    def test_repository_style_titles_read_as_names(self):
+        expected = {
+            "spam-detection": "Spam detection",
+            "Jarvis-AI-assistant": "Jarvis AI assistant",
+            "hand-written-digits-recognition": "Handwritten digits recognition",
+            "Real-time Vision System": "Real-time Vision System",
+            "AhmedLang": "AhmedLang",
+        }
+        self.assertEqual({title: Project(title=title).display_title for title in expected}, expected)
+
+    def test_home_introduces_ahmed_before_the_projects(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, 'href="#name" data-play-intro')
+        page = response.content.decode()
+        self.assertLess(page.index('id="name"'), page.index('id="about-me"'))
+        self.assertLess(page.index('id="about-me"'), page.index('id="featured-projects"'))
+
+    def test_home_gives_every_project_a_linked_chapter(self):
+        category = Category.objects.create(name="AI")
+        project = Project.objects.create(
+            title="cipher-decryption", description="Long", short_description="Short summary", category=category,
+        )
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, 'data-shape="cipher"')
+        self.assertContains(response, f'href="{project.get_absolute_url()}"')
+        self.assertContains(response, "Short summary")
+
+    def test_home_renders_without_projects(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="work-1"')

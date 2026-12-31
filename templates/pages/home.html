@@ -26,16 +26,30 @@
     <div class="signal-chapters">
         <div class="chapter chapter-seed" data-shape="seed" data-at="center" aria-hidden="true"></div>
 
-        <section class="chapter chapter-name" id="name" data-shape="name" data-at="center" data-lift=".08">
+        <section class="chapter chapter-name" id="name" data-shape="name" data-at="center" data-lift=".2" tabindex="-1">
             <div class="chapter-body">
                 <h2 class="chapter-spoken">Muhammad Ahmed Naeem</h2>
-                <p class="chapter-lead">Computer vision, language models and Python systems.<br>Scroll, and watch them take shape.</p>
+                <p class="chapter-role">AI &amp; Machine Learning Engineer</p>
+                <p class="chapter-lead">I build computer vision and language systems, and the Python and Django applications that put them to work.</p>
+            </div>
+        </section>
+
+        <section class="chapter chapter-about" id="about-me" data-shape="eye" data-at="right" aria-label="About Ahmed">
+            <div class="chapter-body cinema-shell">
+                <div class="chapter-copy">
+                    <h2 class="chapter-bio" data-read>I’m Ahmed. I turn raw data into AI that people can actually use.</h2>
+                    <p class="chapter-summary">I have {{ portfolio_experience }} years of experience across machine learning, data science and backend development.{% if exhibits %} Keep scrolling to see {{ exhibits|length }} project{{ exhibits|length|pluralize }}, one at a time.{% endif %}</p>
+                    <div class="chapter-actions">
+                        <a class="cinema-button cinema-button-primary" href="{% url 'about' %}">Read my story</a>
+                        <a class="cinema-button cinema-button-secondary" href="{% static 'cv/muhammad_ahmed_cv.pdf' %}" target="_blank" rel="noopener">Open résumé <span aria-hidden="true">↗</span></a>
+                    </div>
+                </div>
             </div>
         </section>
 
         <div id="featured-projects">
         {% for item in exhibits %}
-        <article class="chapter chapter-project" id="work-{{ forloop.counter }}" data-shape="{{ item.shape }}" data-at="{% cycle 'right' 'left' %}">
+        <article class="chapter chapter-project" id="work-{{ forloop.counter }}" data-shape="{{ item.shape }}" data-at="{% cycle 'left' 'right' %}">
             <div class="chapter-body cinema-shell">
                 <div class="chapter-copy">
                     <h2><a href="{{ item.url }}">{{ item.title }}</a></h2>
@@ -75,8 +89,12 @@
         </section>
     </div>
     <div class="signal-controls">
-        <nav class="signal-index" aria-label="Jump to a project">
+        <nav class="signal-index" aria-label="Jump to a chapter">
+            <a href="#name"><span>Name</span></a>
+            <a href="#about-me"><span>About me</span></a>
             {% for item in exhibits %}<a href="#work-{{ forloop.counter }}"><span>{{ item.title }}</span></a>{% endfor %}
+            {% if skills or services %}<a href="#skills"><span>Skills</span></a>{% endif %}
+            <a href="#talk"><span>Contact</span></a>
         </nav>
         <button type="button" class="signal-pause" data-signal-pause aria-pressed="false" hidden>Pause motion</button>
     </div>

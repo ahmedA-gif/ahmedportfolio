@@ -23,7 +23,7 @@ def home_content():
     return {
         "featured_projects": featured,
         "exhibits": [
-            {"title": item.title, "summary": item.short_description,
+            {"title": item.display_title, "summary": item.short_description,
              "category": item.category.name, "url": item.get_absolute_url(), "shape": item.shape,
              "tools": [tool.name for tool in item.technologies.all()]}
             for item in exhibits
@@ -49,7 +49,7 @@ def home_controls():
 
 
 def home(request):
-    content = cache.get_or_set("portfolio:home:v2", home_content, 60)
+    content = cache.get_or_set("portfolio:home:v3", home_content, 60)
     # This page contains public data only. Chat retrieves its CSRF token separately.
     response = render(request, "pages/home.html", {
         **content, "public_home": True,
